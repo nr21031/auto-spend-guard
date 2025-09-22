@@ -314,10 +314,10 @@ Always be thorough and provide actionable insights from the data."""),
             print(f"   • {node_name}: {node.__class__.__name__}")
         
         # Channel information
-        print(f"\n🔗 CHANNELS:")
-        print(f"   • Input Channel: {self.workflow.input_channels}")
-        print(f"   • Output Channels: {self.workflow.output_channels}")
-        print(f"   • Stream Channels: {self.workflow.stream_channels}")
+        # print(f"\n🔗 CHANNELS:")
+        # print(f"   • Input Channel: {self.workflow.input_channels}")
+        # print(f"   • Output Channels: {self.workflow.output_channels}")
+        # print(f"   • Stream Channels: {self.workflow.stream_channels}")
         
         # Workflow configuration
         print(f"\n⚙️ WORKFLOW CONFIGURATION:")

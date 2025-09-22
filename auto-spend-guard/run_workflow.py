@@ -7,6 +7,7 @@ import os
 from dotenv import load_dotenv
 from langgraph_workflow import SpendAnalyzerWorkflow
 import json
+import argparse
 
 def print_separator():
     """Print a separator line"""
@@ -43,63 +44,76 @@ def print_result(result):
 
 def main():
     """Main function to run the workflow"""
-    
+
+    parser = argparse.ArgumentParser(description="Run the Spend Analyzer LangGraph workflow.")
+    parser.add_argument("-q", "--question", type=str, help="A single question to run non-interactively.")
+    args = parser.parse_args()
+
     # Load environment variables
     load_dotenv()
-    
+
     # Check if OpenAI API key is set
     if not os.getenv("OPENAI_API_KEY"):
         print("Error: OPENAI_API_KEY environment variable not set!")
         print("Please create a .env file with your OpenAI API key:")
         print("OPENAI_API_KEY=your_api_key_here")
         return
-    
+
     print("🚀 Initializing Spend Analyzer Workflow...")
-    
+
     try:
         # Initialize the workflow
         workflow = SpendAnalyzerWorkflow()
         print("✅ Workflow initialized successfully!")
-        
-        # Display workflow information
-        workflow.display_workflow_info()
-        
-        # Create workflow visualization (optional)
-        print("\n🎨 Creating workflow visualization...")
-        try:
-            workflow.visualize_workflow("workflow_visualization.html")
-        except Exception as e:
-            print(f"⚠️  Visualization creation skipped: {str(e)}")
-        
+
+        if not args.question:
+            # Display workflow information only in interactive mode
+            workflow.display_workflow_info()
+
+            # Create workflow visualization (optional)
+            print("\n🎨 Creating workflow visualization...")
+            try:
+                workflow.visualize_workflow("workflow_visualization.html")
+            except Exception as e:
+                print(f"⚠️  Visualization creation skipped: {str(e)}")
+
         print(f"\n📊 Loaded {len(workflow.data_loader.get_available_datasets())} datasets:")
         for dataset in workflow.data_loader.get_available_datasets():
             info = workflow.data_loader.get_dataframe_info(dataset)
             print(f"   • {dataset}: {info['shape'][0]} rows, {info['shape'][1]} columns")
-        
-        print("\n🎯 INTERACTIVE MODE")
-        print("Ask your own questions (type 'quit' to exit):")
-        
-        while True:
-            try:
-                user_question = input("\n❓ Your question: ").strip()
-                
-                if user_question.lower() in ['quit', 'exit', 'q']:
-                    print("👋 Goodbye!")
+
+        if args.question:
+            # Non-interactive mode
+            print(f"\n🎯 NON-INTERACTIVE MODE: Processing question from command line.")
+            print(f"\n🔄 Processing: {args.question}")
+            result = workflow.run(args.question)
+            print_result(result)
+        else:
+            # Interactive mode
+            print("\n🎯 INTERACTIVE MODE")
+            print("Ask your own questions (type 'quit' to exit):")
+
+            while True:
+                try:
+                    user_question = input("\n❓ Your question: ").strip()
+
+                    if user_question.lower() in ['quit', 'exit', 'q']:
+                        print("👋 Goodbye!")
+                        break
+
+                    if not user_question:
+                        continue
+
+                    print(f"\n🔄 Processing: {user_question}")
+                    result = workflow.run(user_question)
+                    print_result(result)
+
+                except KeyboardInterrupt:
+                    print("\n👋 Goodbye!")
                     break
-                
-                if not user_question:
-                    continue
-                
-                print(f"\n🔄 Processing: {user_question}")
-                result = workflow.run(user_question)
-                print_result(result)
-                
-            except KeyboardInterrupt:
-                print("\n👋 Goodbye!")
-                break
-            except Exception as e:
-                print(f"❌ Error: {str(e)}")
-    
+                except Exception as e:
+                    print(f"❌ Error: {str(e)}")
+
     except Exception as e:
         print(f"❌ Failed to initialize workflow: {str(e)}")
         print("\nTroubleshooting tips:")

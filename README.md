@@ -26,7 +26,7 @@ The system consists of three main components:
   - **Data Sources** - Reference to datasets used
 - **Enhanced Data Formatting**: Professional presentation with currency symbols and organized structure
 - **Multi-format Support**: Handles CSV and JSON data files
-- **Interactive Mode**: Ask your own questions in real-time
+- **Interactive and Non-Interactive Modes**: Ask questions in real-time or run with a command-line argument for automated execution.
 
 ## 🔍 Anomaly Detection & Analysis
 
@@ -69,15 +69,19 @@ The system automatically loads and analyzes:
 1. **Clone the repository**:
    ```bash
    git clone <repository-url>
-   cd auto-spend
    ```
 
-2. **Install dependencies**:
+2. **Navigate to the project directory**:
+   ```bash
+   cd auto-spend-guard
+   ```
+
+3. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Set up OpenAI API key**:
+4. **Set up OpenAI API key**:
    ```bash
    cp env_example.txt .env
    # Edit .env and add your OpenAI API key
@@ -85,7 +89,7 @@ The system automatically loads and analyzes:
 
 ## 🔑 Configuration
 
-Create a `.env` file with your OpenAI API key:
+Create a `.env` file inside the `auto-spend-guard` directory with your OpenAI API key:
 
 ```bash
 OPENAI_API_KEY=your_actual_api_key_here
@@ -95,25 +99,30 @@ Get your API key from: [OpenAI Platform](https://platform.openai.com/api-keys)
 
 ## 🎯 Usage
 
-### Quick Start
-
-Run the workflow and start asking questions immediately:
-
-```bash
-python run_workflow.py
-```
+The application can be run in two modes: interactive and non-interactive.
 
 ### Interactive Mode
 
-The system starts directly in interactive mode where you can ask your own questions:
+To start the workflow in interactive mode, run the following command from the `auto-spend-guard` directory:
 
+```bash
+python3 run_workflow.py
+```
+
+The system will prompt you to ask questions in real-time:
 ```
 ❓ Your question: What are our total AWS costs this year?
 ❓ Your question: Which projects are over budget?
 ❓ Your question: How much do we spend on vendors?
 ```
 
+### Non-Interactive Mode
 
+To run the workflow with a single question and receive an immediate answer, use the `--question` (or `-q`) command-line argument. This is ideal for automated execution.
+
+```bash
+python3 run_workflow.py --question "What are our total AWS costs this year?"
+```
 
 ## 🔄 Workflow Process
 
@@ -156,7 +165,7 @@ The system generates professional, structured responses with the following secti
 ## 📁 File Structure
 
 ```
-auto-spend/
+auto-spend-guard/
 ├── docs/                          # Data files
 │   ├── daily-aws-costs.csv       # AWS cost data
 │   ├── sample-budget-tracking.csv # Budget tracking data
@@ -165,70 +174,42 @@ auto-spend/
 ├── dataloader.py                 # Data loading and management
 ├── langgraph_workflow.py         # Main LangGraph workflow
 ├── run_workflow.py               # Execution script
-├── requirements.txt               # Python dependencies
+├── demo_workflow.py              # Demo script (runs without API key)
+├── requirements.txt              # Python dependencies
 ├── env_example.txt               # Environment variables template
 └── README.md                     # This file
 ```
 
 ## 🧪 Testing
 
-The system automatically tests with example questions covering all three categories. You can also test individual components:
+### Run Demo (No API Key Required)
 
-```python
-from dataloader import DataLoader
-from langgraph_workflow import SpendAnalyzerWorkflow
-
-# Test data loading
-loader = DataLoader()
-data = loader.load_all_data()
-print(f"Loaded {len(data)} datasets")
-
-# Test workflow
-workflow = SpendAnalyzerWorkflow()
-result = workflow.run("What are our AWS costs?")
-print(result)
-```
-
-### Testing Enhanced Features
-
-Test the enhanced response format and prompts:
+To run the demo script and see the workflow structure and data loading capabilities without an OpenAI API key, run the following command from the `auto-spend-guard` directory:
 
 ```bash
-# Test component functionality
-python3 test_components.py
-
-# Test enhanced response format
-python3 test_response_format.py
-
-# Test anomaly detection capabilities
-python3 test_anomaly_detection.py
-
-# Run demo without API key
 python3 demo_workflow.py
 ```
 
-### Response Format Testing
+### Run with Example Questions
 
-The enhanced response format includes:
-- **Structured sections** with clear headings
-- **Professional data formatting** with currency symbols
-- **Executive-ready language** and business context
-- **Actionable insights** and recommendations
+You can test the full workflow with example questions using the non-interactive mode:
 
-### Anomaly Detection Testing
+```bash
+# Test AWS costs
+python3 run_workflow.py -q "What are our total AWS costs this year?"
 
-The enhanced anomaly detection includes:
-- **Complete data structure access** for comprehensive analysis
-- **Statistical metrics** (mean, std dev, min/max, ranges)
-- **Pattern recognition** and trend analysis
-- **Business impact assessment** of anomalies
-- **Specific recommendations** for anomaly response
+# Test budget tracking
+python3 run_workflow.py -q "Which projects are over budget?"
+
+# Test vendor spend
+python3 run_workflow.py -q "How much do we spend on vendors?"
+```
 
 ## 🔧 Customization
 
 ### Adding New Data Sources
 
-1. Place new CSV/JSON files in the `docs/` folder
+1. Place new CSV/JSON files in the `auto-spend-guard/docs/` folder
 2. The system automatically detects and loads them
 3. Update the retrieval methods in `langgraph_workflow.py` if needed
 
@@ -259,25 +240,16 @@ The system uses enhanced prompts for:
 ### Common Issues
 
 1. **OpenAI API Key Error**:
-   - Ensure `.env` file exists with correct API key
+   - Ensure `.env` file exists in the `auto-spend-guard` directory with the correct API key
    - Verify API key is valid and has sufficient credits
 
 2. **Data Loading Errors**:
-   - Check that `docs/` folder contains the required data files
+   - Check that `auto-spend-guard/docs/` folder contains the required data files
    - Verify file formats (CSV/JSON) are correct
 
 3. **Import Errors**:
-   - Ensure all dependencies are installed: `pip install -r requirements.txt`
+   - Ensure all dependencies are installed from within the `auto-spend-guard` directory: `pip install -r requirements.txt`
    - Check Python version compatibility
-
-### Debug Mode
-
-Add debug prints in the workflow methods to trace execution:
-
-```python
-print(f"Processing classification: {state['classification']}")
-print(f"Retrieved data: {relevant_data}")
-```
 
 ## 📈 Performance
 
